@@ -1,9 +1,100 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include "mapa.h"
-#include "fantasma.h"
 
+#define FILAS 15
+#define COLUMNAS 21
+#define MAX_FANTASMAS 4
+
+//mapas
+const char MAPA_1[FILAS][COLUMNAS] = {
+    "####################",
+    "#C...#..........#..#",
+    "#.##.#.######.##.#.#",
+    "#.#..............#.#",
+    "#.#.##.###.###.##..#",
+    "#......#F...#......#",
+    "#####.##.###.##.####",
+    "#........F.........#",
+    "#####.##.###.##.####",
+    "#......#...F#......#",
+    "#.#.##.###.###.##..#",
+    "#.#..............#.#",
+    "#.##.#.######.##.#.#",
+    "#....#..........#..#",
+    "####################"
+};
+
+const char MAPA_2[FILAS][COLUMNAS] = {
+    "####################",
+    "#C........##.......#",
+    "#.######.####.####.#",
+    "#.#......#F......#.#",
+    "#.#.####.#.####.##.#",
+    "#...#....#....#....#",
+    "###.#.#######.#.####",
+    "#...#....F....#....#",
+    "####.#.#######.#.###",
+    "#....#....#....#...#",
+    "#.##.####.#.####.#.#",
+    "#.#......F#......#.#",
+    "#.####.####.######.#",
+    "#.......##.........#",
+    "####################"
+};
+
+const char MAPA_3[FILAS][COLUMNAS] = {
+    "####################",
+    "#C....#......#....F#",
+    "#.###.#.####.#.###.#",
+    "#.#......##......#.#",
+    "#.#.####.##.####.#.#",
+    "#...#...F.......#..#",
+    "##.##.########.##.##",
+    "#........##........#",
+    "##.##.########.##.##",
+    "#..#.......F...#...#",
+    "#.#.####.##.####.#.#",
+    "#.#......##......#.#",
+    "#.###.#.####.#.###.#",
+    "#....F#......#.....#",
+    "####################"
+};
+
+// variables de estado
+char mapaActual[FILAS][COLUMNAS];
+int puntuacion = 0;
+int vidas = 3;
+int puntosRestantes = 0;
+
+// datos de pacman
+int pacmanFila = 1;
+int pacmanCol = 1;
+int pacmanFilaIni = 1;
+int pacmanColIni = 1;
+char pacmanDir = 'D';
+
+// arreglos paralelos para los fantasmas (0=blinky, 1=pinky, 2=inky, 3=clyde)
+int numFantasmas = 0;
+int fanFila[MAX_FANTASMAS];
+int fanCol[MAX_FANTASMAS];
+int fanFilaIni[MAX_FANTASMAS];
+int fanColIni[MAX_FANTASMAS];
+char fanCeldaPrevia[MAX_FANTASMAS];
+
+// --- PROTOTIPOS DE FUNCIONES ---
+void cargarMapaAleatorio();
+void inicializarEntidades();
+void mostrarMapa();
+int esMovimientoValido(int nuevaFila, int nuevaColumna);
+void moverPacman(char direccion);
+void moverHaciaObjetivo(int indiceFantasma, int objFila, int objCol);
+void moverAleatorio(int indiceFantasma);
+void moverFantasmas();
+int verificarColision();
+void reiniciarPosiciones();
+
+// --- FUNCIÓN PRINCIPAL ---
 int main() {
     srand((unsigned int)time(NULL));
 
@@ -17,49 +108,83 @@ int main() {
             system("clear");
         #endif
 
-        printf("PACMAN EN CONSOLA\n");
+        printf("========================================\n");
+        printf("            PACMAN EN CONSOLA           \n");
+        printf("========================================\n");
         printf("1. Jugar\n");
         printf("2. Instrucciones\n");
         printf("3. Salir\n");
+        printf("----------------------------------------\n");
         printf("Selecciona una opcion: ");
         scanf("%d", &opcion);
 
         switch (opcion) {
             case 1: {
-                char mapaActual[FILAS][COLUMNAS];
-                Fantasma fantasmas[MAX_FANTASMAS];
-                int puntuacion = 0;
-                int vidas = 3;
-                int pacmanFila = 1, pacmanCol = 1;
-                char pacmanDir = 'D';
+                puntuacion = 0;
+                vidas = 3;
+                pacmanDir = 'D';
 
-                // 1. Cargar el mapa aleatorio
-                cargarMapaAleatorio(mapaActual);
+                cargarMapaAleatorio();
+                inicializarEntidades();
 
-                // 2. Inicializar posiciones y personalidades de los fantasmas
-                int numFantasmas = inicializarFantasmas(mapaActual, fantasmas);
+                int jugando = 1;
+                char tecla;
 
-                // 3. Buscar la posicion inicial de Pacman ('C')
-                for (int i = 0; i < FILAS; i++) {
-                    for (int j = 0; j < COLUMNAS; j++) {
-                        if (mapaActual[i][j] == 'C') {
-                            pacmanFila = i;
-                            pacmanCol = j;
+                while (jugando) {
+                    #ifdef _WIN32
+                        system("cls");
+                    #else
+                        system("clear");
+                    #endif
+
+                    mostrarMapa();
+
+                    // verificar victoria o derrota
+                    if (puntosRestantes <= 0) {
+                        printf("\n¡FELICIDADES! Has comido todos los puntos.\n");
+                        printf("Puntuacion final: %d\n", puntuacion);
+                        jugando = 0;
+                        break;
+                    }
+
+                    if (vidas <= 0) {
+                        printf("\nGAME OVER. Te has quedado sin vidas.\n");
+                        printf("Puntuacion final: %d\n", puntuacion);
+                        jugando = 0;
+                        break;
+                    }
+
+                    printf("\nMover (W/A/S/D) o Salir al menu (Q): ");
+                    scanf(" %c", &tecla);
+
+                    if (tecla == 'q' || tecla == 'Q') {
+                        jugando = 0;
+                        break;
+                    }
+
+                    // mover a pacman
+                    moverPacman(tecla);
+
+                    // verificar si pacman choco al moverse
+                    if (verificarColision()) {
+                        vidas--;
+                        if (vidas > 0) {
+                            reiniciarPosiciones();
+                        }
+                        continue;
+                    }
+
+                    // mover a los fantasmas
+                    moverFantasmas();
+
+                    // verificar si un fantasma atrapo a pacman
+                    if (verificarColision()) {
+                        vidas--;
+                        if (vidas > 0) {
+                            reiniciarPosiciones();
                         }
                     }
                 }
-
-                #ifdef _WIN32
-                    system("cls");
-                #else
-                    system("clear");
-                #endif
-
-                // Renderizar estado inicial
-                mostrarMapa(mapaActual, puntuacion, vidas);
-
-                // Ejemplo de llamada a movimiento de fantasmas en el ciclo del juego:
-                // moverFantasmas(mapaActual, fantasmas, numFantasmas, pacmanFila, pacmanCol, pacmanDir);
 
                 printf("\nPresiona ENTER para volver al menu...");
                 getchar();
@@ -73,19 +198,25 @@ int main() {
                 #else
                     system("clear");
                 #endif
-                printf("INSTRUCCIONES\n");
-                printf("- Usa W/A/S/D para mover a Pacman (C).\n");
-                printf("- Blinky (Rojo): Te persigue directamente.\n");
-                printf("- Pinky (Rosa): Trata de emboscarte por delante.\n");
-                printf("- Inky (Cian): Movimiento impredecible.\n");
-                printf("- Clyde (Naranja): Se acerca si estas lejos y se aleja si te le aproximas.\n");
+                printf("========================================\n");
+                printf("             INSTRUCCIONES              \n");
+                printf("========================================\n");
+                printf("- Usa W/A/S/D y ENTER para mover a Pacman (C).\n");
+                printf("- Come todos los puntos (.) para ganar (+10 pts c/u).\n");
+                printf("- Esquiva a los fantasmas (F):\n");
+                printf("  * Blinky: Te persigue directamente.\n");
+                printf("  * Pinky: Intenta emboscarte por delante.\n");
+                printf("  * Inky: Movimiento impredecible.\n");
+                printf("  * Clyde: Se acerca de lejos, huye de cerca.\n");
+                printf("- Empiezas con 3 vidas.\n");
+                printf("----------------------------------------\n");
                 printf("\nPresiona ENTER para volver al menu...");
                 getchar();
                 getchar();
                 break;
 
             case 3:
-                printf("\nGracias por jugar\n");
+                printf("\nGracias por jugar.\n");
                 salir = 1;
                 break;
 
@@ -99,4 +230,230 @@ int main() {
     }
 
     return 0;
+}
+
+
+void cargarMapaAleatorio() {
+    int seleccion = rand() % 3;
+
+    for (int i = 0; i < FILAS; i++) {
+        for (int j = 0; j < COLUMNAS; j++) {
+            if (seleccion == 0) {
+                mapaActual[i][j] = MAPA_1[i][j];
+            } else if (seleccion == 1) {
+                mapaActual[i][j] = MAPA_2[i][j];
+            } else {
+                mapaActual[i][j] = MAPA_3[i][j];
+            }
+        }
+    }
+}
+
+void inicializarEntidades() {
+    numFantasmas = 0;
+    puntosRestantes = 0;
+
+    for (int i = 0; i < FILAS; i++) {
+        for (int j = 0; j < COLUMNAS; j++) {
+            if (mapaActual[i][j] == '.') {
+                puntosRestantes++;
+            } else if (mapaActual[i][j] == 'C') {
+                pacmanFila = i;
+                pacmanCol = j;
+                pacmanFilaIni = i;
+                pacmanColIni = j;
+            } else if (mapaActual[i][j] == 'F' && numFantasmas < MAX_FANTASMAS) {
+                fanFila[numFantasmas] = i;
+                fanCol[numFantasmas] = j;
+                fanFilaIni[numFantasmas] = i;
+                fanColIni[numFantasmas] = j;
+                fanCeldaPrevia[numFantasmas] = ' ';
+                numFantasmas++;
+            }
+        }
+    }
+}
+
+void mostrarMapa() {
+    printf("Puntuacion: %d | Vidas: %d | Puntos restantes: %d\n\n", puntuacion, vidas, puntosRestantes);
+    for (int i = 0; i < FILAS; i++) {
+        printf("%s\n", mapaActual[i]);
+    }
+}
+
+int esMovimientoValido(int nuevaFila, int nuevaColumna) {
+    if (nuevaFila < 0 || nuevaFila >= FILAS || nuevaColumna < 0 || nuevaColumna >= COLUMNAS - 1) {
+        return 0;
+    }
+    if (mapaActual[nuevaFila][nuevaColumna] == '#') {
+        return 0;
+    }
+    return 1;
+}
+
+void moverPacman(char direccion) {
+    int nuevaFila = pacmanFila;
+    int nuevaCol = pacmanCol;
+
+    if (direccion == 'w' || direccion == 'W') {
+        nuevaFila--;
+        pacmanDir = 'W';
+    } else if (direccion == 's' || direccion == 'S') {
+        nuevaFila++;
+        pacmanDir = 'S';
+    } else if (direccion == 'a' || direccion == 'A') {
+        nuevaCol--;
+        pacmanDir = 'A';
+    } else if (direccion == 'd' || direccion == 'D') {
+        nuevaCol++;
+        pacmanDir = 'D';
+    } else {
+        return;
+    }
+
+    if (esMovimientoValido(nuevaFila, nuevaCol)) {
+        if (mapaActual[nuevaFila][nuevaCol] == '.') {
+            puntuacion += 10;
+            puntosRestantes--;
+        }
+
+        mapaActual[pacmanFila][pacmanCol] = ' ';
+        pacmanFila = nuevaFila;
+        pacmanCol = nuevaCol;
+        mapaActual[pacmanFila][pacmanCol] = 'C';
+    }
+}
+
+void moverHaciaObjetivo(int idx, int objFila, int objCol) {
+    int df[4] = {-1, 1, 0, 0};
+    int dc[4] = {0, 0, -1, 1};
+
+    int mejorFila = fanFila[idx];
+    int mejorCol = fanCol[idx];
+    int menorDistancia = 99999;
+    int hayMovimiento = 0;
+
+    for (int i = 0; i < 4; i++) {
+        int nf = fanFila[idx] + df[i];
+        int nc = fanCol[idx] + dc[i];
+
+        // evitar que los fantasmas se pisen entre si
+        if (esMovimientoValido(nf, nc) && mapaActual[nf][nc] != 'F') {
+            int dist = abs(nf - objFila) + abs(nc - objCol);
+            if (dist < menorDistancia) {
+                menorDistancia = dist;
+                mejorFila = nf;
+                mejorCol = nc;
+                hayMovimiento = 1;
+            }
+        }
+    }
+
+    if (hayMovimiento) {
+        mapaActual[fanFila[idx]][fanCol[idx]] = fanCeldaPrevia[idx];
+        
+        // guardar el contenido de la nueva casilla (si es pacman, guardar vacio)
+        if (mapaActual[mejorFila][mejorCol] == 'C') {
+            fanCeldaPrevia[idx] = ' ';
+        } else {
+            fanCeldaPrevia[idx] = mapaActual[mejorFila][mejorCol];
+        }
+
+        fanFila[idx] = mejorFila;
+        fanCol[idx] = mejorCol;
+        mapaActual[mejorFila][mejorCol] = 'F';
+    }
+}
+
+void moverAleatorio(int idx) {
+    int df[4] = {-1, 1, 0, 0};
+    int dc[4] = {0, 0, -1, 1};
+
+    int validos[4];
+    int totalValidos = 0;
+
+    for (int i = 0; i < 4; i++) {
+        int nf = fanFila[idx] + df[i];
+        int nc = fanCol[idx] + dc[i];
+        if (esMovimientoValido(nf, nc) && mapaActual[nf][nc] != 'F') {
+            validos[totalValidos] = i;
+            totalValidos++;
+        }
+    }
+
+    if (totalValidos > 0) {
+        int dir = validos[rand() % totalValidos];
+        int nf = fanFila[idx] + df[dir];
+        int nc = fanCol[idx] + dc[dir];
+
+        mapaActual[fanFila[idx]][fanCol[idx]] = fanCeldaPrevia[idx];
+
+        if (mapaActual[nf][nc] == 'C') {
+            fanCeldaPrevia[idx] = ' ';
+        } else {
+            fanCeldaPrevia[idx] = mapaActual[nf][nc];
+        }
+
+        fanFila[idx] = nf;
+        fanCol[idx] = nc;
+        mapaActual[nf][nc] = 'F';
+    }
+}
+
+void moverFantasmas() {
+    for (int i = 0; i < numFantasmas; i++) {
+        if (i == 0) {
+            // fantasma blinky
+            moverHaciaObjetivo(i, pacmanFila, pacmanCol);
+        } else if (i == 1) {
+            // fantasma pinky
+            int targetFila = pacmanFila;
+            int targetCol = pacmanCol;
+            if (pacmanDir == 'W') targetFila -= 3;
+            else if (pacmanDir == 'S') targetFila += 3;
+            else if (pacmanDir == 'A') targetCol -= 3;
+            else if (pacmanDir == 'D') targetCol += 3;
+
+            moverHaciaObjetivo(i, targetFila, targetCol);
+        } else if (i == 2) {
+            // fantasma inky
+            int targetFila = pacmanFila + (pacmanFila - fanFila[0]);
+            int targetCol = pacmanCol + (pacmanCol - fanCol[0]);
+            moverHaciaObjetivo(i, targetFila, targetCol);
+        } else {
+            // fantasma clyde
+            int dist = abs(fanFila[i] - pacmanFila) + abs(fanCol[i] - pacmanCol);
+            if (dist > 5) {
+                moverHaciaObjetivo(i, pacmanFila, pacmanCol);
+            } else {
+                moverAleatorio(i);
+            }
+        }
+    }
+}
+
+int verificarColision() {
+    for (int i = 0; i < numFantasmas; i++) {
+        if (pacmanFila == fanFila[i] && pacmanCol == fanCol[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void reiniciarPosiciones() {
+    // limpiar pacman actual y reiniciarlo
+    mapaActual[pacmanFila][pacmanCol] = ' ';
+    pacmanFila = pacmanFilaIni;
+    pacmanCol = pacmanColIni;
+    mapaActual[pacmanFila][pacmanCol] = 'C';
+
+    // reiniciar fantasmas
+    for (int i = 0; i < numFantasmas; i++) {
+        mapaActual[fanFila[i]][fanCol[i]] = fanCeldaPrevia[i];
+        fanFila[i] = fanFilaIni[i];
+        fanCol[i] = fanColIni[i];
+        fanCeldaPrevia[i] = ' ';
+        mapaActual[fanFila[i]][fanCol[i]] = 'F';
+    }
 }
