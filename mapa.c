@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include "mapa.h"
 
-// --- MAPAS PREDEFINIDOS (CONSTANTES) ---
 const char MAPA_1[FILAS][COLUMNAS] = {
     "####################",
     "#C...#..........#..#",
@@ -57,38 +56,41 @@ const char MAPA_3[FILAS][COLUMNAS] = {
     "####################"
 };
 
-void cargarMapaAleatorio(char mapaDestino[FILAS][COLUMNAS]) {
-    int seleccion = rand() % 3;
-    const char (*mapaElegido)[COLUMNAS];
+char mapaActual[FILAS][COLUMNAS];
+int puntuacion = 0;
+int vidas = 3;
+int nivel = 1;
+int puntosRestantes = 0;
 
-    switch (seleccion) {
-        case 0: mapaElegido = MAPA_1; break;
-        case 1: mapaElegido = MAPA_2; break;
-        case 2: mapaElegido = MAPA_3; break;
-        default: mapaElegido = MAPA_1; break;
-    }
+void cargarMapaAleatorio() {
+    int seleccion = rand() % 3;
 
     for (int i = 0; i < FILAS; i++) {
         for (int j = 0; j < COLUMNAS; j++) {
-            mapaDestino[i][j] = mapaElegido[i][j];
+            if (seleccion == 0) {
+                mapaActual[i][j] = MAPA_1[i][j];
+            } else if (seleccion == 1) {
+                mapaActual[i][j] = MAPA_2[i][j];
+            } else {
+                mapaActual[i][j] = MAPA_3[i][j];
+            }
         }
     }
 }
 
-void mostrarMapa(char mapa[FILAS][COLUMNAS], int puntuacion, int vidas) {
-    printf("Puntuacion: %d | Vidas: %d\n\n", puntuacion, vidas);
+void mostrarMapa() {
+    printf("Nivel: %d | Puntuacion: %d | Vidas: %d | Puntos restantes: %d\n\n",
+           nivel, puntuacion, vidas, puntosRestantes);
     for (int i = 0; i < FILAS; i++) {
-        printf("%s\n", mapa[i]);
+        printf("%s\n", mapaActual[i]);
     }
 }
 
-int esMovimientoValido(char mapa[FILAS][COLUMNAS], int nuevaFila, int nuevaColumna) {
-    // 1. Validar limites de la matriz
+int esMovimientoValido(int nuevaFila, int nuevaColumna) {
     if (nuevaFila < 0 || nuevaFila >= FILAS || nuevaColumna < 0 || nuevaColumna >= COLUMNAS - 1) {
         return 0;
     }
-    // 2. Comprobar que no sea una pared '#'
-    if (mapa[nuevaFila][nuevaColumna] == '#') {
+    if (mapaActual[nuevaFila][nuevaColumna] == '#') {
         return 0;
     }
     return 1;

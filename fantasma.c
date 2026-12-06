@@ -1,41 +1,29 @@
-#include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
+#include "mapa.h"
+#include "pacman.h"
 #include "fantasma.h"
 
-int inicializarFantasmas(char mapa[FILAS][COLUMNAS], Fantasma fantasmas[MAX_FANTASMAS]) {
-    int contador = 0;
-    TipoFantasma tipos[4] = {BLINKY, PINKY, INKY, CLYDE};
+int numFantasmas = 0;
+int fanFila[MAX_FANTASMAS];
+int fanCol[MAX_FANTASMAS];
+int fanFilaIni[MAX_FANTASMAS];
+int fanColIni[MAX_FANTASMAS];
+char fanCeldaPrevia[MAX_FANTASMAS];
 
-    for (int i = 0; i < FILAS; i++) {
-        for (int j = 0; j < COLUMNAS; j++) {
-            if (mapa[i][j] == 'F' && contador < MAX_FANTASMAS) {
-                fantasmas[contador].fila = i;
-                fantasmas[contador].col = j;
-                fantasmas[contador].celdaPrevia = ' ';
-                fantasmas[contador].tipo = tipos[contador % 4];
-                contador++;
-            }
-        }
-    }
-    return contador;
-}
+void moverHaciaObjetivo(int idx, int objFila, int objCol) {
+    int df[4] = {-1, 1, 0, 0};
+    int dc[4] = {0, 0, -1, 1};
 
-// Auxiliar para mover un fantasma a la mejor casilla segun una coordenada objetivo
-static void moverHaciaObjetivo(char mapa[FILAS][COLUMNAS], Fantasma *f, int objFila, int objCol) {
-    int df[] = {-1, 1, 0, 0};
-    int dc[] = {0, 0, -1, 1};
-
-    int mejorFila = f->fila;
-    int mejorCol = f->col;
+    int mejorFila = fanFila[idx];
+    int mejorCol = fanCol[idx];
     int menorDistancia = 99999;
     int hayMovimiento = 0;
 
     for (int i = 0; i < 4; i++) {
-        int nf = f->fila + df[i];
-        int nc = f->col + dc[i];
+        int nf = fanFila[idx] + df[i];
+        int nc = fanCol[idx] + dc[i];
 
-        if (esMovimientoValido(mapa, nf, nc)) {
+        if (esMovimientoValido(nf, nc) && mapaActual[nf][nc] != 'F') {
             int dist = abs(nf - objFila) + abs(nc - objCol);
             if (dist < menorDistancia) {
                 menorDistancia = dist;
@@ -47,93 +35,78 @@ static void moverHaciaObjetivo(char mapa[FILAS][COLUMNAS], Fantasma *f, int objF
     }
 
     if (hayMovimiento) {
-        mapa[f->fila][f->col] = f->celdaPrevia;
-        f->celdaPrevia = mapa[mejorFila][mejorCol];
-        f->fila = mejorFila;
-        f->col = mejorCol;
-        mapa[mejorFila][mejorCol] = 'F';
+        mapaActual[fanFila[idx]][fanCol[idx]] = fanCeldaPrevia[idx];
+
+        if (mapaActual[mejorFila][mejorCol] == 'C') {
+            fanCeldaPrevia[idx] = ' ';
+        } else {
+            fanCeldaPrevia[idx] = mapaActual[mejorFila][mejorCol];
+        }
+
+        fanFila[idx] = mejorFila;
+        fanCol[idx] = mejorCol;
+        mapaActual[mejorFila][mejorCol] = 'F';
     }
 }
 
-// Auxiliar para movimiento aleatorio (deambular)
-static void moverAleatorio(char mapa[FILAS][COLUMNAS], Fantasma *f) {
-    int df[] = {-1, 1, 0, 0};
-    int dc[] = {0, 0, -1, 1};
+void moverAleatorio(int idx) {
+    int df[4] = {-1, 1, 0, 0};
+    int dc[4] = {0, 0, -1, 1};
 
     int validos[4];
     int totalValidos = 0;
 
     for (int i = 0; i < 4; i++) {
-        int nf = f->fila + df[i];
-        int nc = f->col + dc[i];
-        if (esMovimientoValido(mapa, nf, nc)) {
-            validos[totalValidos++] = i;
+        int nf = fanFila[idx] + df[i];
+        int nc = fanCol[idx] + dc[i];
+        if (esMovimientoValido(nf, nc) && mapaActual[nf][nc] != 'F') {
+            validos[totalValidos] = i;
+            totalValidos++;
         }
     }
 
     if (totalValidos > 0) {
-        int idx = validos[rand() % totalValidos];
-        int nf = f->fila + df[idx];
-        int nc = f->col + dc[idx];
+        int dir = validos[rand() % totalValidos];
+        int nf = fanFila[idx] + df[dir];
+        int nc = fanCol[idx] + dc[dir];
 
-        mapa[f->fila][f->col] = f->celdaPrevia;
-        f->celdaPrevia = mapa[nf][nc];
-        f->fila = nf;
-        f->col = nc;
-        mapa[nf][nc] = 'F';
+        mapaActual[fanFila[idx]][fanCol[idx]] = fanCeldaPrevia[idx];
+
+        if (mapaActual[nf][nc] == 'C') {
+            fanCeldaPrevia[idx] = ' ';
+        } else {
+            fanCeldaPrevia[idx] = mapaActual[nf][nc];
+        }
+
+        fanFila[idx] = nf;
+        fanCol[idx] = nc;
+        mapaActual[nf][nc] = 'F';
     }
 }
 
-void moverFantasmas(char mapa[FILAS][COLUMNAS], Fantasma fantasmas[MAX_FANTASMAS], int numFantasmas, int pacmanFila, int pacmanCol, char pacmanDir) {
-    // Buscar la posición de Blinky para la logica de Inky
-    int blinkyFila = pacmanFila, blinkyCol = pacmanCol;
+void moverFantasmas() {
     for (int i = 0; i < numFantasmas; i++) {
-        if (fantasmas[i].tipo == BLINKY) {
-            blinkyFila = fantasmas[i].fila;
-            blinkyCol = fantasmas[i].col;
-            break;
-        }
-    }
+        if (i == 0) {
+            moverHaciaObjetivo(i, pacmanFila, pacmanCol);
+        } else if (i == 1) {
+            int targetFila = pacmanFila;
+            int targetCol = pacmanCol;
+            if (pacmanDir == 'W') targetFila -= 3;
+            else if (pacmanDir == 'S') targetFila += 3;
+            else if (pacmanDir == 'A') targetCol -= 3;
+            else if (pacmanDir == 'D') targetCol += 3;
 
-    for (int i = 0; i < numFantasmas; i++) {
-        Fantasma *f = &fantasmas[i];
-
-        switch (f->tipo) {
-            case BLINKY:
-                // Cazador: Persigue a Pacman directamente
-                moverHaciaObjetivo(mapa, f, pacmanFila, pacmanCol);
-                break;
-
-            case PINKY: {
-                // Emboscadora: Apunta 3 casillas por delante de Pacman
-                int targetFila = pacmanFila;
-                int targetCol = pacmanCol;
-                if (pacmanDir == 'w' || pacmanDir == 'W') targetFila -= 3;
-                else if (pacmanDir == 's' || pacmanDir == 'S') targetFila += 3;
-                else if (pacmanDir == 'a' || pacmanDir == 'A') targetCol -= 3;
-                else if (pacmanDir == 'd' || pacmanDir == 'D') targetCol += 3;
-
-                moverHaciaObjetivo(mapa, f, targetFila, targetCol);
-                break;
-            }
-
-            case INKY: {
-                // Impredecible: Calcula vector reflejo entre Blinky y Pacman
-                int targetFila = pacmanFila + (pacmanFila - blinkyFila);
-                int targetCol = pacmanCol + (pacmanCol - blinkyCol);
-                moverHaciaObjetivo(mapa, f, targetFila, targetCol);
-                break;
-            }
-
-            case CLYDE: {
-                // Despistado: Persigue si está lejos (> 5 casillas), deambula si se acerca
-                int dist = abs(f->fila - pacmanFila) + abs(f->col - pacmanCol);
-                if (dist > 5) {
-                    moverHaciaObjetivo(mapa, f, pacmanFila, pacmanCol);
-                } else {
-                    moverAleatorio(mapa, f);
-                }
-                break;
+            moverHaciaObjetivo(i, targetFila, targetCol);
+        } else if (i == 2) {
+            int targetFila = pacmanFila + (pacmanFila - fanFila[0]);
+            int targetCol = pacmanCol + (pacmanCol - fanCol[0]);
+            moverHaciaObjetivo(i, targetFila, targetCol);
+        } else {
+            int dist = abs(fanFila[i] - pacmanFila) + abs(fanCol[i] - pacmanCol);
+            if (dist > 5) {
+                moverHaciaObjetivo(i, pacmanFila, pacmanCol);
+            } else {
+                moverAleatorio(i);
             }
         }
     }

@@ -1,28 +1,17 @@
 #ifndef FANTASMA_H
 #define FANTASMA_H
 
-#include "mapa.h"
-
 #define MAX_FANTASMAS 4
 
-typedef enum {
-    BLINKY, // Rojo: Persigue directamente a Pacman
-    PINKY,  // Rosa: Intenta emboscar (apunta casillas por delante de Pacman)
-    INKY,   // Cian: Impredecible (combina posicion de Blinky y Pacman)
-    CLYDE   // Naranja: Se acerca de lejos, huye de cerca
-} TipoFantasma;
+extern int numFantasmas;
+extern int fanFila[MAX_FANTASMAS];
+extern int fanCol[MAX_FANTASMAS];
+extern int fanFilaIni[MAX_FANTASMAS];
+extern int fanColIni[MAX_FANTASMAS];
+extern char fanCeldaPrevia[MAX_FANTASMAS];
 
-typedef struct {
-    int fila;
-    int col;
-    char celdaPrevia;
-    TipoFantasma tipo;
-} Fantasma;
-
-// Inicializa las posiciones y asigna roles a los 4 fantasmas clasicos
-int inicializarFantasmas(char mapa[FILAS][COLUMNAS], Fantasma fantasmas[MAX_FANTASMAS]);
-
-// Mueve todos los fantasmas ejecutando sus respectivas inteligencias
-void moverFantasmas(char mapa[FILAS][COLUMNAS], Fantasma fantasmas[MAX_FANTASMAS], int numFantasmas, int pacmanFila, int pacmanCol, char pacmanDir);
+void moverHaciaObjetivo(int idx, int objFila, int objCol);
+void moverAleatorio(int idx);
+void moverFantasmas();
 
 #endif
