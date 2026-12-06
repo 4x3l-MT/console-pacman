@@ -1,34 +1,24 @@
 # Console Pacman in C
 
-A lightweight, terminal-based implementation of the classic Pacman game built in C using modular programming principles.
+A complete, terminal-based implementation of the classic Pacman game written in C. The project is available in two architectural variants: a single-file monolithic version for simplified compilation and a modular multi-file version. Both versions are implemented using procedural programming principles without structs, enums, or explicit pointers, relying on parallel arrays and shared global state variables.
 
 ## Project Overview
 
-This project simulates a console version of Pacman where the player navigates a 15x20 grid maze to eat dots (.) while avoiding ghosts (F). It demonstrates core programming concepts such as 2D arrays, game loops, modular file structures, and cross-platform terminal management.
+This project simulates a console version of Pacman where the player navigates a 15x20 grid maze in real time to eat dots (.) while avoiding four distinct ghosts (F). It implements randomized level progression, score tracking, life management, collision detection, and cross-platform non-blocking keyboard input.
 
 ---
 
-## Features
+## Core Features
 
-- Modular Architecture: Separate header and implementation files for clean code organization.
-- Randomized Level Loading: Automatically selects one of three predefined 15x20 mazes at the start of each game session.
-- Ghost AI Personalities: Blinky (Hunter), Pinky (Ambush), Inky (Unpredictable), and Clyde (Cowardly).
-- Valid Movement System: Prevents Pacman and ghosts from passing through walls (#).
-- Cross-Platform Clear Screen: Supports dynamic screen clearing for Windows (cls) and Linux/macOS (clear).
-
----
-
-## Project Structure
-
-```text
-├── main.c        # Main entry point, game loop, and interactive menu
-├── mapa.h        # Header file for map loading, display, and path validation
-├── mapa.c        # Predefined mazes and map logic
-├── fantasma.h    # Ghost structures, types, and function prototypes
-├── fantasma.c    # Ghost initialization and AI movement logic
-├── .gitignore    # Excludes compiled executables and object files
-└── README.md     # Project documentation
-```
+- **Procedural Data Management**: Uses parallel arrays and shared state variables instead of structs, enums, or custom pointers.
+- **Randomized Level Progression**: Automatically loads one of three predefined 15x20 mazes at the start of each level.
+- **Ghost AI Personalities**:
+  - **Blinky**: Direct hunter that chases Pacman using Manhattan distance.
+  - **Pinky**: Ambusher that targets 3 tiles ahead of Pacman's current direction.
+  - **Inky**: Unpredictable ghost that calculates a reflection vector based on Blinky's and Pacman's positions.
+  - **Clyde**: Chases Pacman when far away (> 5 tiles) and wanders randomly when close.
+- **Real-Time Cross-Platform Controls**: Supports immediate input (W/A/S/D and Arrow keys) without pressing Enter, using `conio.h` on Windows and `termios.h` on Linux/macOS.
+- **Collision & Life System**: Double-check collision detection (after player move and after ghost move) with 3 starting lives and position reset upon losing a life while preserving remaining dots.
 
 ---
 
@@ -36,59 +26,46 @@ This project simulates a console version of Pacman where the player navigates a 
 
 | Symbol | Description |
 | :---: | :--- |
-| # | Wall (impassable) |
-| . | Dot (edible, adds 10 points) |
-| C | Pacman (initial position) |
-| F | Ghost (initial position) |
-|   | Empty space |
-
----
-
-## Building and Running
-
-### Compilation
-
-Open your terminal or command prompt in the project root directory and run:
-
-```bash
-gcc main.c mapa.c fantasma.c -o pacman.exe
-```
-
-### Execution
-
-#### On Windows:
-```cmd
-pacman.exe
-```
-
-#### On Linux / macOS:
-```bash
-./pacman.exe
-```
+| `#` | Wall (impassable) |
+| `.` | Dot (edible, adds 10 points) |
+| `C` | Pacman (player character) |
+| `F` | Ghost (enemy entity) |
+| ` ` | Empty space |
 
 ---
 
 ## Game Controls
 
-- W: Move Up
-- A: Move Left
-- S: Move Down
-- D: Move Right
+- **W / Up Arrow**: Move Up
+- **A / Left Arrow**: Move Left
+- **S / Down Arrow**: Move Down
+- **D / Right Arrow**: Move Right
+- **Q**: Quit current match to main menu
 
 ---
 
-## Requirements Checklist
+## Single file
 
-- [x] 15x20 Matrix maze representation.
-- [x] Predefined map layouts loaded at runtime.
-- [x] Console clearing between frames.
-- [x] Input system with navigation menus.
-- [x] Ghost movement logic (4 classic ghost behaviors).
-- [ ] Pacman movement system (W/A/S/D).
-- [ ] Win/Loss game end conditions.
+All constants, predefined maps, game state variables, and functions are self-contained inside `main.c`.
 
----
+### Project Structure
 
-## License
+```text
+├── main.c        # Complete source code (maps, game loop, AI, controls, and menus)
+├── .gitignore    # Excludes compiled executables and object files
+└── README.md     # Project documentation
+```
 
-This project is open-source and available for educational purposes.
+### Compilation and Execution
+
+#### On Windows:
+```bash
+gcc main.c -o pacman.exe
+pacman.exe
+```
+
+#### On Linux / macOS:
+```bash
+gcc main.c -o pacman
+./pacman
+```
