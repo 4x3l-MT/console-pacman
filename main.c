@@ -1,15 +1,25 @@
+/* 
+   ============================================================
+   PROYECTO FINAL - LOGICA DE PROGRAMACION I
+   PACMAN EN CONSOLA (SIMPLIFICADO)
+   Integrantes: Rafael Macías Macías  y  Axel Mitchelle Alcalá Rodríguez
+   Lenguaje: C 
+   ============================================================ 
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <ctype.h>
-#include <conio.h> 
+#include <conio.h>
 
+// --- CONSTANTES
 #define FILAS 15
 #define COLUMNAS 21
 #define MAX_FANTASMAS 4
 
-// mapas
+// --- MAPAS
 const char MAPA_1[FILAS][COLUMNAS] = {
     "####################",
     "#C...#..........#..#",
@@ -61,21 +71,21 @@ const char MAPA_3[FILAS][COLUMNAS] = {
     "#....F#......#.....#",
     "####################"};
 
-// variables de estado
+// --- VARIABLES DE ESTADO
 char mapaActual[FILAS][COLUMNAS];
 int puntuacion = 0;
 int vidas = 3;
 int nivel;
 int puntosRestantes = 0;
 
-// datos de pacman
+// --- DATOS DE PACMAN
 int pacmanFila = 1;
 int pacmanCol = 1;
 int pacmanFilaIni = 1;
 int pacmanColIni = 1;
 char pacmanDir = 'D';
 
-// arreglos paralelos para los fantasmas (0=blinky, 1=pinky, 2=inky, 3=clyde)
+// --- ARREGLOS PARALELOS DE LOS FANTASMAS (0=blinky, 1=pinky, 2=inky, 3=clyde)
 int numFantasmas = 0;
 int fanFila[MAX_FANTASMAS];
 int fanCol[MAX_FANTASMAS];
@@ -83,12 +93,11 @@ int fanFilaIni[MAX_FANTASMAS];
 int fanColIni[MAX_FANTASMAS];
 char fanCeldaPrevia[MAX_FANTASMAS];
 
-// --- PROTOTIPOS DE FUNCIONES ---
+// --- PROTOTIPOS DE FUNCIONES 
 void jugarPartida();
 void mostrarInstrucciones();
 char leerDireccion();
 char leerTecla();
-
 void cargarMapaAleatorio();
 void inicializarEntidades();
 void mostrarMapa();
@@ -100,7 +109,8 @@ void moverFantasmas();
 int verificarColision();
 void reiniciarPosiciones();
 
-// --- FUNCIÓN PRINCIPAL ---
+
+// ----------- FUNCION PRINCIPAL -----------
 int main()
 {
     srand((unsigned int)time(NULL));
@@ -115,6 +125,7 @@ int main()
 #else
         system("clear");
 #endif
+         
 
         printf("========================================\n");
         printf("            PACMAN EN CONSOLA           \n");
@@ -124,32 +135,37 @@ int main()
         printf("3. Salir\n");
         printf("----------------------------------------\n");
         printf("Selecciona una opcion: ");
-        scanf("%d", &opcion);
+ 
 
-        switch (opcion)
-        {
-        case 1: 
-            jugarPartida();
-            break; 
-        case 2:
-            mostrarInstrucciones(); 
-            break;
+        switch (opcion) {
+            case 1:
+                jugarPartida();
+                break;
+            case 2:
+                mostrarInstrucciones();
+                break;
 
-        case 3:
-            printf("\nGracias por jugar.\n");
-            salir = 1;
-            break;
+            case 3:
+                printf("\nGracias por jugar.\n");
+                salir = 1;
+                break;
 
-        default:
-            printf("\nOpcion Escribe solo un numero del 1 al 3.\n");
-            printf("Presiona ENTER para continuar...");
-            leerTecla();
-            break;
+            default:
+                opcion = 0;
+                while (getchar() != '\n'); // limpia los caracteres restantes de la entrada. 
+                printf("\nEntrada invalida. Escribe un numero del 1 al 3.\n");
+                printf("Presiona una tecla para continuar...");
+                leerTecla();
+                break;
         }
     }
 
     return 0;
 }
+
+
+
+// --- IMPLEMENTACIONES ---
 
 void jugarPartida()
 {
@@ -166,17 +182,19 @@ void jugarPartida()
 
     while (jugando)
     {
-#ifdef _WIN32
-        system("cls");
-#else
-        system("clear");
-#endif
+    #ifdef _WIN32
+            system("cls");
+    #else
+            system("clear");
+    #endif
 
         mostrarMapa();
 
-        // verificar victoria 
-        if (puntosRestantes <= 0) {
-            if (nivel < 3) {
+        // verificar victoria
+        if (puntosRestantes <= 0)
+        {
+            if (nivel < 3)
+            {
                 printf("\n  NIVEL %d COMPLETADO! Puntuacion: %d\n", nivel, puntuacion);
                 printf("  Presiona una tecla para empezar el nivel %d...", nivel + 1);
                 leerTecla();
@@ -191,7 +209,7 @@ void jugarPartida()
             break;
         }
 
-        //Derrota
+        // Derrota
         if (vidas <= 0)
         {
             printf("\nGAME OVER. Te has quedado sin vidas.\n");
@@ -211,6 +229,11 @@ void jugarPartida()
             break;
         }
 
+        if (tecla != 'W' && tecla != 'A' && tecla != 'S' && tecla != 'D')
+        {
+            continue;
+        }
+
         // mover a pacman
         moverPacman(tecla);
 
@@ -224,7 +247,7 @@ void jugarPartida()
             leerTecla();
 
             if (vidas > 0)
-            { 
+            {
                 reiniciarPosiciones();
             }
             continue;
@@ -259,34 +282,33 @@ void mostrarInstrucciones()
     #else
         system("clear");
     #endif
-        printf("========================================\n");
-        printf("             INSTRUCCIONES              \n");
-        printf("========================================\n");
-        printf(" OBJETIVO\n");
-        printf("  Comer todos los puntos (.) del laberinto\n");
-        printf("  sin que te atrapen los fantasmas (F).\n\n");
-        printf(" CONTROLES\n");
-        printf("  W / flecha arriba ...... subir\n");
-        printf("  S / flecha abajo ....... bajar\n");
-        printf("  A / flecha izquierda ... ir a la izquierda\n");
-        printf("  D / flecha derecha ..... ir a la derecha\n");
-        printf("  Q ...................... volver al menu\n");
-        printf(" REGLAS\n");
-        printf("  - Cada punto vale 10 puntos.\n");
-        printf("  - Empiezas con 3 vidas.\n");
-        printf("  - Si un fantasma te toca pierdes una vida y\n");
-        printf("    todos regresan a su posicion inicial.\n");
-        printf("  - Hay 3 niveles; en cada uno se carga un mapa\n");
-        printf("    distinto de forma aleatoria.\n\n");
-        printf(" FANTASMAS\n");
-        printf("  * Blinky: Te persigue directamente.\n");
-        printf("  * Pinky: Intenta emboscarte por delante.\n");
-        printf("  * Inky: Movimiento impredecible.\n");
-        printf("  * Clyde: Se acerca de lejos, huye de cerca.\n");
-        printf("  Ninguno puede atravesar las paredes (#).\n");
-        printf("========================================\n");
-        getchar();
-        getchar();
+    printf("========================================\n");
+    printf("             INSTRUCCIONES              \n");
+    printf("========================================\n");
+    printf(" OBJETIVO\n");
+    printf("  Comer todos los puntos (.) del laberinto\n");
+    printf("  sin que te atrapen los fantasmas (F).\n\n");
+    printf(" CONTROLES\n");
+    printf("  W / flecha arriba ...... subir\n");
+    printf("  S / flecha abajo ....... bajar\n");
+    printf("  A / flecha izquierda ... ir a la izquierda\n");
+    printf("  D / flecha derecha ..... ir a la derecha\n");
+    printf("  Q ...................... volver al menu\n");
+    printf(" REGLAS\n");
+    printf("  - Cada punto vale 10 puntos.\n");
+    printf("  - Empiezas con 3 vidas.\n");
+    printf("  - Si un fantasma te toca pierdes una vida y\n");
+    printf("    todos regresan a su posicion inicial.\n");
+    printf("  - Hay 3 niveles; en cada uno se carga un mapa\n");
+    printf("    elegido de forma aleatoria.\n\n");
+    printf(" FANTASMAS\n");
+    printf("  * Blinky: Te persigue directamente.\n");
+    printf("  * Pinky: Intenta emboscarte por delante.\n");
+    printf("  * Inky: Movimiento impredecible.\n");
+    printf("  * Clyde: Te persigue de lejos y se mueve aleatoriamente de cerca.\n");
+    printf("  Ninguno puede atravesar las paredes (#).\n");
+    printf("========================================\n");
+    leerTecla();
 }
 
 void cargarMapaAleatorio()
@@ -313,43 +335,57 @@ void cargarMapaAleatorio()
     }
 }
 
-char leerDireccion() {
+char leerDireccion()
+{
     unsigned char c = (unsigned char)leerTecla();
 
-    #ifdef _WIN32
-        //En Windows las flechas llegan como 0 o 224 y luego un codigo 
-        if (c == 0 || c == 224) {
-            unsigned char codigo = (unsigned char)leerTecla();
-            if (codigo == 72) return 'W';   /* arriba  */
-            if (codigo == 80) return 'S';   /* abajo   */
-            if (codigo == 75) return 'A';   /* izquierda */
-            if (codigo == 77) return 'D';   /* derecha */
-            return 0;
+#ifdef _WIN32
+    // En Windows las flechas llegan como 0 o 224 y luego un codigo
+    if (c == 0 || c == 224)
+    {
+        unsigned char codigo = (unsigned char)leerTecla();
+        if (codigo == 72)
+            return 'W'; /* arriba  */
+        if (codigo == 80)
+            return 'S'; /* abajo   */
+        if (codigo == 75)
+            return 'A'; /* izquierda */
+        if (codigo == 77)
+            return 'D'; /* derecha */
+        return 0;
+    }
+#else
+    // En Linux ymacOS las flechas llegan como ESC [ A / B / C / D
+    if (c == 27)
+    {
+        unsigned char c2 = (unsigned char)leerTecla();
+        if (c2 == '[')
+        {
+            unsigned char c3 = (unsigned char)leerTecla();
+            if (c3 == 'A')
+                return 'W';
+            if (c3 == 'B')
+                return 'S';
+            if (c3 == 'C')
+                return 'D';
+            if (c3 == 'D')
+                return 'A';
         }
-    #else
-        //En Linux ymacOS las flechas llegan como ESC [ A / B / C / D 
-        if (c == 27) {
-            unsigned char c2 = (unsigned char)leerTecla();
-            if (c2 == '[') {
-                unsigned char c3 = (unsigned char)leerTecla();
-                if (c3 == 'A') return 'W';
-                if (c3 == 'B') return 'S';
-                if (c3 == 'C') return 'D';
-                if (c3 == 'D') return 'A';
-            }
-            return 0;
-        }
-    #endif
+        return 0;
+    }
+#endif
 
     c = (unsigned char)toupper(c);
-    if (c == 'W' || c == 'A' || c == 'S' || c == 'D' || c == 'Q') {
+    if (c == 'W' || c == 'A' || c == 'S' || c == 'D' || c == 'Q')
+    {
         return (char)c;
     }
     return 0;
 }
 
-char leerTecla() { 
-        return (char)_getch(); //Lee un caracter del teclado sin tener q presionar ENTER
+char leerTecla()
+{
+    return (char)_getch(); // Lee un caracter del teclado sin tener q presionar ENTER
 }
 
 void inicializarEntidades()
@@ -391,7 +427,7 @@ void mostrarMapa()
     printf(" NIVEL %d/%d  |  PUNTOS: %d  |  VIDAS: %d\n", nivel, 3, puntuacion, vidas);
     printf(" PUNTOS POR COMER: %d\n", puntosRestantes);
     printf("========================================\n");
-    
+
     for (int i = 0; i < FILAS; i++)
     {
         printf("%s\n", mapaActual[i]);
@@ -416,22 +452,22 @@ void moverPacman(char direccion)
     int nuevaFila = pacmanFila;
     int nuevaCol = pacmanCol;
 
-    if (direccion == 'w' || direccion == 'W')
+    if (direccion == 'W')
     {
         nuevaFila--;
         pacmanDir = 'W';
     }
-    else if (direccion == 's' || direccion == 'S')
+    else if (direccion == 'S')
     {
         nuevaFila++;
         pacmanDir = 'S';
     }
-    else if (direccion == 'a' || direccion == 'A')
+    else if (direccion == 'A')
     {
         nuevaCol--;
         pacmanDir = 'A';
     }
-    else if (direccion == 'd' || direccion == 'D')
+    else if (direccion == 'D')
     {
         nuevaCol++;
         pacmanDir = 'D';
