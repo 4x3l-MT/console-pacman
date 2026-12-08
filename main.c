@@ -12,7 +12,13 @@
 #include <string.h>
 #include <time.h>
 #include <ctype.h>
-#include <conio.h>
+
+#ifdef _WIN32
+    #include <conio.h>      /* _getch(): lee una tecla sin esperar ENTER */
+#else
+    #include <termios.h>    /* modo no canonico en Linux / macOS */
+    #include <unistd.h>
+#endif
 
 // --- CONSTANTES
 #define FILAS 15
@@ -145,7 +151,7 @@ int main()
             leerTecla();
             continue;
         }
-        
+
         switch (opcion) {
             case 1:
                 jugarPartida();
@@ -387,9 +393,25 @@ char leerDireccion()
     return 0;
 }
 
-char leerTecla()
-{
-    return (char)_getch(); // Lee un caracter del teclado sin tener q presionar ENTER
+char leerTecla() {
+    #ifdef _WIN32
+        return (char)_getch();
+    #else
+        struct termios original, temporal;
+        char c;
+
+        tcgetattr(STDIN_FILENO, &original);     //guarda la configuracion normal  
+        temporal = original;
+        temporal.c_lflag &= ~(ICANON | ECHO);   // sin ENTER
+        temporal.c_cc[VMIN] = 1;
+        temporal.c_cc[VTIME] = 0;
+        tcsetattr(STDIN_FILENO, TCSANOW, &temporal);
+
+        c = (char)getchar();
+
+        tcsetattr(STDIN_FILENO, TCSANOW, &original);  // restaura la configuracion 
+        return c;
+    #endif
 }
 
 void inicializarEntidades()

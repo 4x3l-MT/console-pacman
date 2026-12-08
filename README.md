@@ -73,3 +73,5 @@ Las teclas se leen **sin presionar ENTER** (con `_getch()`).
 | Modularidad                                     | 14 funciones con prototipos                              |
 | Manejo de teclado sin ENTER                     | `leerTecla` y `leerDireccion`                            |
 | Validación de entradas                          | `if (scanf("%d", &opcion) != 1)`                         |
+
+## PONGANOS 10 MAESTRA ;D
