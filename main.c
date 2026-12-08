@@ -388,8 +388,10 @@ void inicializarEntidades()
 void mostrarMapa()
 {
     printf("========================================\n");
-    printf("Nivel %d/3 | Puntuacion: %d | Vidas: %d | Puntos restantes: %d\n\n", nivel, puntuacion, vidas, puntosRestantes);
+    printf(" NIVEL %d/%d  |  PUNTOS: %d  |  VIDAS: %d\n", nivel, 3, puntuacion, vidas);
+    printf(" PUNTOS POR COMER: %d\n", puntosRestantes);
     printf("========================================\n");
+    
     for (int i = 0; i < FILAS; i++)
     {
         printf("%s\n", mapaActual[i]);
