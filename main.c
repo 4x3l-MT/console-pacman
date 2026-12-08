@@ -135,8 +135,17 @@ int main()
         printf("3. Salir\n");
         printf("----------------------------------------\n");
         printf("Selecciona una opcion: ");
- 
 
+        if (scanf("%d", &opcion) != 1)
+        {
+            opcion = 0;
+            while (getchar() != '\n'); // limpia los caracteres restantes de la entrada.  
+            printf("\nEntrada invalida. Escribe un numero.\n");
+            printf("Presiona una tecla para continuar...");
+            leerTecla();
+            continue;
+        }
+        
         switch (opcion) {
             case 1:
                 jugarPartida();
@@ -151,11 +160,6 @@ int main()
                 break;
 
             default:
-                opcion = 0;
-                while (getchar() != '\n'); // limpia los caracteres restantes de la entrada. 
-                printf("\nEntrada invalida. Escribe un numero del 1 al 3.\n");
-                printf("Presiona una tecla para continuar...");
-                leerTecla();
                 break;
         }
     }
