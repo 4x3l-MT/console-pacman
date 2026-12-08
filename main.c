@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
+#include <ctype.h>
+#include <conio.h> 
 
 #define FILAS 15
 #define COLUMNAS 21
@@ -83,6 +86,8 @@ char fanCeldaPrevia[MAX_FANTASMAS];
 // --- PROTOTIPOS DE FUNCIONES ---
 void jugarPartida();
 void mostrarInstrucciones();
+char leerDireccion();
+char leerTecla();
 
 void cargarMapaAleatorio();
 void inicializarEntidades();
@@ -138,8 +143,7 @@ int main()
         default:
             printf("\nOpcion Escribe solo un numero del 1 al 3.\n");
             printf("Presiona ENTER para continuar...");
-            getchar();
-            getchar();
+            leerTecla();
             break;
         }
     }
@@ -147,7 +151,7 @@ int main()
     return 0;
 }
 
-void jugarpartida()
+void jugarPartida()
 {
     puntuacion = 0;
     vidas = 3;
@@ -170,7 +174,7 @@ void jugarpartida()
 
         mostrarMapa();
 
-        // verificar victoria o derrota
+        // verificar victoria 
         if (puntosRestantes <= 0) {
             if (nivel < 3) {
                 printf("\n  NIVEL %d COMPLETADO! Puntuacion: %d\n", nivel, puntuacion);
@@ -197,7 +201,9 @@ void jugarpartida()
         }
 
         printf("\nMover (W/A/S/D) o Salir al menu (Q): ");
-        scanf(" %c", &tecla);
+        printf("  Tecla: ");
+
+        tecla = leerDireccion();
 
         if (tecla == 'q' || tecla == 'Q')
         {
@@ -234,8 +240,7 @@ void jugarpartida()
     }
 
     printf("\nPresiona ENTER para volver al menu...");
-    getchar();
-    getchar();
+    leerTecla();
 }
 
 void mostrarInstrucciones()
@@ -299,6 +304,45 @@ void cargarMapaAleatorio()
     }
 }
 
+char leerDireccion() {
+    unsigned char c = (unsigned char)leerTecla();
+
+    #ifdef _WIN32
+        //En Windows las flechas llegan como 0 o 224 y luego un codigo 
+        if (c == 0 || c == 224) {
+            unsigned char codigo = (unsigned char)leerTecla();
+            if (codigo == 72) return 'W';   /* arriba  */
+            if (codigo == 80) return 'S';   /* abajo   */
+            if (codigo == 75) return 'A';   /* izquierda */
+            if (codigo == 77) return 'D';   /* derecha */
+            return 0;
+        }
+    #else
+        //En Linux ymacOS las flechas llegan como ESC [ A / B / C / D 
+        if (c == 27) {
+            unsigned char c2 = (unsigned char)leerTecla();
+            if (c2 == '[') {
+                unsigned char c3 = (unsigned char)leerTecla();
+                if (c3 == 'A') return 'W';
+                if (c3 == 'B') return 'S';
+                if (c3 == 'C') return 'D';
+                if (c3 == 'D') return 'A';
+            }
+            return 0;
+        }
+    #endif
+
+    c = (unsigned char)toupper(c);
+    if (c == 'W' || c == 'A' || c == 'S' || c == 'D' || c == 'Q') {
+        return (char)c;
+    }
+    return 0;
+}
+
+char leerTecla() { 
+        return (char)_getch(); //Lee un caracter del teclado sin tener q presionar ENTER
+}
+
 void inicializarEntidades()
 {
     numFantasmas = 0;
@@ -334,7 +378,9 @@ void inicializarEntidades()
 
 void mostrarMapa()
 {
-    printf("NIVEL %d/3 | Puntuacion: %d | Vidas: %d | Puntos restantes: %d\n\n", nivel, puntuacion, vidas, puntosRestantes);
+    printf("========================================\n");
+    printf("Nivel %d/3 | Puntuacion: %d | Vidas: %d | Puntos restantes: %d\n\n", nivel, puntuacion, vidas, puntosRestantes);
+    printf("========================================\n");
     for (int i = 0; i < FILAS; i++)
     {
         printf("%s\n", mapaActual[i]);
