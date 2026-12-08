@@ -1,71 +1,75 @@
-# Console Pacman in C
+# Pacman en Consola — Proyecto Final de Lógica de Programación I (Opción 7)
 
-A complete, terminal-based implementation of the classic Pacman game written in C. The project is available in two architectural variants: a single-file monolithic version for simplified compilation and a modular multi-file version. Both versions are implemented using procedural programming principles without structs, enums, or explicit pointers, relying on parallel arrays and shared global state variables.
-
-## Project Overview
-
-This project simulates a console version of Pacman where the player navigates a 15x20 grid maze in real time to eat dots (.) while avoiding four distinct ghosts (F). It implements randomized level progression, score tracking, life management, collision detection, and cross-platform non-blocking keyboard input.
+**Integrantes:** Rafael Macías Macías y Axel Mitchelle Alcalá Rodríguez
+**Materia:** Lógica de Programación I
+**Lenguaje:** C
 
 ---
 
-## Core Features
+## 1. Descripción
 
-- **Procedural Data Management**: Uses parallel arrays and shared state variables instead of structs, enums, or custom pointers.
-- **Randomized Level Progression**: Automatically loads one of three predefined 15x20 mazes at the start of each level.
-- **Ghost AI Personalities**:
-  - **Blinky**: Direct hunter that chases Pacman using Manhattan distance.
-  - **Pinky**: Ambusher that targets 3 tiles ahead of Pacman's current direction.
-  - **Inky**: Unpredictable ghost that calculates a reflection vector based on Blinky's and Pacman's positions.
-  - **Clyde**: Chases Pacman when far away (> 5 tiles) and wanders randomly when close.
-- **Real-Time Cross-Platform Controls**: Supports immediate input (W/A/S/D and Arrow keys) without pressing Enter, using `conio.h` on Windows and `termios.h` on Linux/macOS.
-- **Collision & Life System**: Double-check collision detection (after player move and after ghost move) with 3 starting lives and position reset upon losing a life while preserving remaining dots.
+Este programa es una versión simplificada de Pacman que se ejecuta en la consola. El jugador
+controla a Pacman (`C`) dentro de un laberinto de 15 filas por 20 columnas, come puntos (`.`) y
+huye de tres o cuatro fantasmas (`F`). Cada punto vale 10 puntos, el jugador empieza con 3 vidas
+y el juego tiene 3 niveles: en cada nivel se carga un laberinto distinto y, al comer todos los
+puntos, se pasa al siguiente. Si los fantasmas atrapan a Pacman tres veces, aparece "GAME OVER". 
+---
+
+## 2. Controles
+
+| Tecla                  | Acción                               |
+| ---------------------- | ------------------------------------ |
+| `W` o flecha arriba    | Mover a Pacman hacia arriba          |
+| `S` o flecha abajo     | Mover a Pacman hacia abajo           |
+| `A` o flecha izquierda | Mover a Pacman hacia la izquierda    |
+| `D` o flecha derecha   | Mover a Pacman hacia la derecha      |
+| `Q`                    | Salir de la partida y volver al menú |
+| Cualquier tecla        | Continuar en las pantallas de pausa  |
+
+Las teclas se leen **sin presionar ENTER** (con `_getch()`).
 
 ---
 
-## Map Legend
+## 3. Símbolos del laberinto
 
-| Symbol | Description |
-| :---: | :--- |
-| `#` | Wall (impassable) |
-| `.` | Dot (edible, adds 10 points) |
-| `C` | Pacman (player character) |
-| `F` | Ghost (enemy entity) |
-| ` ` | Empty space |
-
----
-
-## Game Controls
-
-- **W / Up Arrow**: Move Up
-- **A / Left Arrow**: Move Left
-- **S / Down Arrow**: Move Down
-- **D / Right Arrow**: Move Right
-- **Q**: Quit current match to main menu
+| Símbolo   | Significado                       |
+| --------- | --------------------------------- |
+| `#`       | Pared (no se puede atravesar)     |
+| `.`       | Punto comestible (vale 10 puntos) |
+| `C`       | Pacman (el jugador)               |
+| `F`       | Fantasma (enemigo)                |
+| (espacio) | Camino vacío                      |
 
 ---
 
-## Single file
+## 4. Reglas del juego
 
-All constants, predefined maps, game state variables, and functions are self-contained inside `main.c`.
+1. Cada punto vale 10 puntos y la puntuación se muestra siempre en la parte superior.
 
-### Project Structure
+1. El jugador empieza con 3 vidas.
 
-```text
-├── main.c        # Complete source code (maps, game loop, AI, controls, and menus)
-├── .gitignore    # Excludes compiled executables and object files
-└── README.md     # Project documentation
-```
+1. Si un fantasma toca a Pacman se pierde una vida y todos regresan a su posición inicial.
 
-### Compilation and Execution
+1. Hay 3 niveles; en cada uno se carga un mapa distinto de forma aleatoria (sin repetir el anterior).
 
-#### On Windows:
-```bash
-gcc main.c -o pacman.exe
-pacman.exe
-```
+1. Ningún personaje puede atravesar las paredes.
 
-#### On Linux / macOS:
-```bash
-gcc main.c -o pacman
-./pacman
-```
+1. Al comer todos los puntos del mapa se pasa al siguiente nivel y al terminar los 3 niveles se gana el juego.
+
+---
+
+
+## 5. Lineamientos cubiertos
+
+| Lineamiento                                     | Dónde se cumple                                          |
+| ----------------------------------------------- | -------------------------------------------------------- |
+| Laberinto en matriz 15 x 20                     | `MAPA_1`, `MAPA_2` y `MAPA_3`                            |
+| Movimiento de Pacman con validación de paredes  | `moverPacman`                                            |
+| Fantasmas que se mueven y no atraviesan paredes | `moverAleatorio`, `moverHaciaObjetivo`, `moverFantasmas` |
+| Colisiones y vidas                              | `verificarColision`, `variable de vidas`                 |
+| Puntuación, victoria y derrota                  | `jugarPartida` (puntos, `puntosRestantes`, "GAME OVER")  |
+| Actualización de pantalla                       | `system("cls");`                                         |
+| Menú con opciones                               | `main con menu`                                          |
+| Modularidad                                     | 14 funciones con prototipos                              |
+| Manejo de teclado sin ENTER                     | `leerTecla` y `leerDireccion`                            |
+| Validación de entradas                          | `if (scanf("%d", &opcion) != 1)`                         |
