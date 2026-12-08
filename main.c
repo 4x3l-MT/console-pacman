@@ -62,6 +62,7 @@ const char MAPA_3[FILAS][COLUMNAS] = {
 char mapaActual[FILAS][COLUMNAS];
 int puntuacion = 0;
 int vidas = 3;
+int nivel;
 int puntosRestantes = 0;
 
 // datos de pacman
@@ -150,6 +151,7 @@ void jugarpartida()
 {
     puntuacion = 0;
     vidas = 3;
+    nivel = 1;
     pacmanDir = 'D';
 
     cargarMapaAleatorio();
@@ -169,14 +171,23 @@ void jugarpartida()
         mostrarMapa();
 
         // verificar victoria o derrota
-        if (puntosRestantes <= 0)
-        {
-            printf("\n¡FELICIDADES! Has comido todos los puntos.\n");
-            printf("Puntuacion final: %d\n", puntuacion);
+        if (puntosRestantes <= 0) {
+            if (nivel < 3) {
+                printf("\n  NIVEL %d COMPLETADO! Puntuacion: %d\n", nivel, puntuacion);
+                printf("  Presiona una tecla para empezar el nivel %d...", nivel + 1);
+                leerTecla();
+                nivel++;
+                cargarMapaAleatorio();
+                inicializarEntidades();
+                continue;
+            }
+            printf("\n  FELICIDADES! Completaste los 3 niveles.\n");
+            printf("  Puntuacion final: %d\n", puntuacion);
             jugando = 0;
             break;
         }
 
+        //Derrota
         if (vidas <= 0)
         {
             printf("\nGAME OVER. Te has quedado sin vidas.\n");
@@ -254,8 +265,10 @@ void mostrarInstrucciones()
         printf("  - Hay 3 niveles; en cada uno se carga un mapa\n");
         printf("    distinto de forma aleatoria.\n\n");
         printf(" FANTASMAS\n");
-        printf("  Blinky persigue a Pacman (mejora opcional).\n");
-        printf("  Los demas se mueven al azar en cada turno.\n");
+        printf("  * Blinky: Te persigue directamente.\n");
+        printf("  * Pinky: Intenta emboscarte por delante.\n");
+        printf("  * Inky: Movimiento impredecible.\n");
+        printf("  * Clyde: Se acerca de lejos, huye de cerca.\n");
         printf("  Ninguno puede atravesar las paredes (#).\n");
         printf("========================================\n");
         getchar();
@@ -321,7 +334,7 @@ void inicializarEntidades()
 
 void mostrarMapa()
 {
-    printf("Puntuacion: %d | Vidas: %d | Puntos restantes: %d\n\n", puntuacion, vidas, puntosRestantes);
+    printf("NIVEL %d/3 | Puntuacion: %d | Vidas: %d | Puntos restantes: %d\n\n", nivel, puntuacion, vidas, puntosRestantes);
     for (int i = 0; i < FILAS; i++)
     {
         printf("%s\n", mapaActual[i]);
