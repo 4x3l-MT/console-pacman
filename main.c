@@ -218,8 +218,13 @@ void jugarPartida()
         if (verificarColision())
         {
             vidas--;
+
+            printf("\n\n  Un fantasma te atrapo. Te quedan %d vidas.\n", vidas);
+            printf("  Presiona una tecla para continuar...");
+            leerTecla();
+
             if (vidas > 0)
-            {
+            { 
                 reiniciarPosiciones();
             }
             continue;
@@ -232,6 +237,10 @@ void jugarPartida()
         if (verificarColision())
         {
             vidas--;
+
+            printf("\n\n  Un fantasma te atrapo. Te quedan %d vidas.\n", vidas);
+            printf("  Presiona una tecla para continuar...");
+            leerTecla();
             if (vidas > 0)
             {
                 reiniciarPosiciones();
