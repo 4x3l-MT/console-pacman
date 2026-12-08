@@ -14,9 +14,9 @@
 #include <ctype.h>
 
 #ifdef _WIN32
-    #include <conio.h>      /* _getch(): lee una tecla sin esperar ENTER */
+    #include <conio.h> 
 #else
-    #include <termios.h>    /* modo no canonico en Linux / macOS */
+    #include <termios.h> 
     #include <unistd.h>
 #endif
 
