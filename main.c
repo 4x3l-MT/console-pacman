@@ -1,6 +1,6 @@
 /* 
    ============================================================
-   PROYECTO FINAL - LOGICA DE PROGRAMACION I
+   PROYECTO FINAL - LOGICA DE PROGRAMACION 
    PACMAN EN CONSOLA (SIMPLIFICADO)
    Integrantes: Rafael Macías Macías  y  Axel Mitchelle Alcalá Rodríguez
    Lenguaje: C 
